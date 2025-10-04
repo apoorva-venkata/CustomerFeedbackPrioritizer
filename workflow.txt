@@ -1,0 +1,55 @@
+Customer Feedback Prioritizer - Workflow
+
+Project Structure (Single Folder):
+----------------------------------
+main.py
+index.html
+feedback.csv
+workflow.txt
+
+Workflow:
+---------
+
+1. Feedback Sources:
+   - Default feedback is stored in feedback.csv.
+   - Users can upload their own CSV file using the upload form in the dashboard.
+   - Uploaded CSV is temporarily saved as "uploaded_feedback.csv".
+
+2. Flask Backend:
+   - main.py runs the Flask server.
+   - Routes:
+       - "/" : Home page (GET, POST)
+   - Functions:
+       - classify_feedback(text) -> Classifies feedback into Urgent / Normal / Low.
+       - extract_key_point(text) -> Extracts key points from feedback text.
+       - process_feedback(file_path) -> Reads CSV and prepares sorted feedback list.
+       - send_dummy_email(feedback_list) -> Prints weekly action list as dummy email.
+
+3. Dashboard:
+   - index.html renders feedback data using Jinja2.
+   - Components:
+       - Priority Cards: Shows count of Urgent / Normal / Low feedback.
+       - Table: Lists feedback, priority, and key points.
+       - Search: Filters feedback in real-time.
+       - Priority Filter: Dropdown to show specific priority items.
+       - Upload/Remove CSV: Allows uploading new CSV or removing it.
+
+4. Weekly Action List:
+   - Simulated by send_dummy_email() function.
+   - Prints the prioritized feedback list in console as a dummy email.
+
+Execution:
+----------
+1. Open VS Code in the main folder containing main.py, index.html, and feedback.csv.
+2. Run the Flask app:
+      python main.py
+3. Open browser at http://127.0.0.1:5000
+4. Upload CSV if needed or use default feedback.
+5. View dashboard, filter/search feedback, and see priority cards.
+6. Dummy email is printed in the console each time the page loads.
+
+Notes:
+------
+- No separate folders are used; all files exist in the main folder.
+- Flask is configured to find index.html in the same folder: template_folder='.'
+- The uploaded CSV is optional; default feedback works out-of-the-box.

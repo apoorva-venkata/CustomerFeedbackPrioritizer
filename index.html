@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ agent_name }} - Customer Feedback Dashboard</title>
+<style>
+body { margin:0; font-family:Arial,sans-serif; background:linear-gradient(to bottom,#fff4e6,#fbe9dd); color:#333; }
+header { background:#ff7043; color:white; text-align:center; padding:20px; box-shadow:0 4px 6px rgba(0,0,0,0.1);}
+main { max-width:1000px; margin:20px auto; padding:0 20px; }
+.cards { display:flex; justify-content:space-around; gap:15px; flex-wrap:wrap; margin-bottom:25px; }
+.card { flex:1 1 200px; background:#ffe6d5; padding:15px; border-radius:12px; text-align:center; box-shadow:0 3px 6px rgba(0,0,0,0.1); transition: transform 0.3s, background 0.3s;}
+.card:hover { transform: translateY(-5px); background:#ffd3b3; }
+.card h2 { margin:0; font-size:1.6rem; animation:pulse 2s infinite;}
+.card p { margin-top:5px; font-weight:bold;}
+@keyframes pulse {0%{transform:scale(1);}50%{transform:scale(1.05);}100%{transform:scale(1);} }
+.controls, .upload, .search { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-bottom:20px; }
+input, select { padding:8px; border-radius:6px; border:1px solid #ccc; }
+input[type="submit"] { background:#ff7043; color:white; border:none; cursor:pointer;}
+input[type="submit"]:hover { background:#ff5722;}
+table { width:100%; border-collapse: collapse; margin-bottom:30px;}
+thead th { background:#ff7043; color:white; padding:10px; border-radius:6px;}
+tbody td { padding:10px; background:#fff3e0; border-radius:6px; margin-bottom:5px;}
+tbody tr { transition:0.3s;}
+tbody tr:hover { background:#ffe0b2; transform:scale(1.02);}
+.badge { padding:4px 10px; border-radius:12px; font-weight:bold; color:white; display:inline-block; transition: transform 0.3s;}
+.badge:hover { transform: scale(1.1);}
+.Urgent { background-color:#ff5252;}
+.Normal { background-color:#ffb74d;}
+.Low { background-color:#81c784;}
+@media(max-width:768px){ .cards { flex-direction:column; align-items:center; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>🤖 {{ agent_name }} - Customer Feedback Dashboard</h1>
+</header>
+<main>
+<div class="cards">
+  <div class="card">📛 <h2 id="urgentCount">0</h2><p>Urgent</p></div>
+  <div class="card">⚡ <h2 id="normalCount">0</h2><p>Normal</p></div>
+  <div class="card">🌿 <h2 id="lowCount">0</h2><p>Low</p></div>
+</div>
+
+<div class="upload">
+  <form method="POST" enctype="multipart/form-data">
+    <label for="feedbackFile">📁 Upload CSV:</label>
+    <input type="file" id="feedbackFile" name="feedback" accept=".csv" required>
+    <input type="submit" name="upload" value="Upload">
+    {% if uploaded_exists %}
+    <input type="submit" name="remove" value="Remove Uploaded CSV">
+    {% endif %}
+  </form>
+</div>
+
+<div class="controls">
+  <form method="GET">
+    <label for="prioritySelect">🎯 Filter by Priority:</label>
+    <select id="prioritySelect" name="priority" onchange="this.form.submit()">
+      <option value="All" {% if priority_filter=='All' %}selected{% endif %}>All</option>
+      <option value="Urgent" {% if priority_filter=='Urgent' %}selected{% endif %}>Urgent</option>
+      <option value="Normal" {% if priority_filter=='Normal' %}selected{% endif %}>Normal</option>
+      <option value="Low" {% if priority_filter=='Low' %}selected{% endif %}>Low</option>
+    </select>
+  </form>
+</div>
+
+<div class="search">
+  <label for="searchInput">🔍 Search Feedback:</label>
+  <input type="text" id="searchInput" placeholder="Type to search..." onkeyup="searchTable()">
+</div>
+
+<table>
+<thead>
+<tr>
+<th>ID</th>
+<th>Feedback</th>
+<th>Key Point</th>
+<th>Priority</th>
+</tr>
+</thead>
+<tbody id="feedbackBody">
+{% for item in feedback_list %}
+<tr>
+<td>{{ item.id }}</td>
+<td>{{ item.feedback }}</td>
+<td>{{ item.key_point }}</td>
+<td><span class="badge {{ item.priority }}">
+{% if item.priority=='Urgent' %}🔥 Urgent{% endif %}
+{% if item.priority=='Normal' %}⚡ Normal{% endif %}
+{% if item.priority=='Low' %}🌿 Low{% endif %}
+</span></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</main>
+
+<script>
+// Search functionality
+function searchTable() {
+    const input = document.getElementById("searchInput").value.toLowerCase();
+    const table = document.getElementById("feedbackBody");
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i=0; i<rows.length; i++) {
+        let feedback = rows[i].getElementsByTagName("td")[1];
+        let keyPoint = rows[i].getElementsByTagName("td")[2];
+        if (feedback || keyPoint) {
+            const textValue = feedback.textContent.toLowerCase() + " " + keyPoint.textContent.toLowerCase();
+            rows[i].style.display = textValue.indexOf(input) > -1 ? "" : "none";
+        }
+    }
+}
+
+// Update counts
+function updateCounts() {
+    const table = document.getElementById("feedbackBody");
+    const rows = table.getElementsByTagName("tr");
+    let urgent=0, normal=0, low=0;
+
+    for (let i=0; i<rows.length; i++) {
+        const badge = rows[i].getElementsByClassName("badge")[0];
+        if(!badge) continue;
+        if(badge.textContent.includes("Urgent")) urgent++;
+        if(badge.textContent.includes("Normal")) normal++;
+        if(badge.textContent.includes("Low")) low++;
+    }
+
+    document.getElementById("urgentCount").textContent = urgent;
+    document.getElementById("normalCount").textContent = normal;
+    document.getElementById("lowCount").textContent = low;
+}
+
+window.onload = updateCounts;
+</script>
+</body>
+</html>
